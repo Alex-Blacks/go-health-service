@@ -1,0 +1,12 @@
+# Готовый бинарник
+/myapp
+myapp.exe
+
+# Секреты и переменные окружения
+.env
+.env.*
+!.env.example
+
+# Настройки IDE
+.idea/
+.vscode/
