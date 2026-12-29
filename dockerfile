@@ -4,11 +4,11 @@ WORKDIR /src
 
 COPY go.mod go.sum ./
 
-RUN go.mod download
+RUN go mod download
 
 COPY . .
 
-RUN CGO_ENABLED=0 GOOS=Linux go build -trimpath -ldflags="-s -w" -o /out/app .
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/app .
 
 
 FROM gcr.io/distroless/static-debian12:nonroot

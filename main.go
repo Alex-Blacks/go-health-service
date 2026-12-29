@@ -8,6 +8,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strconv"
 	"time"
 
 	"github.com/redis/go-redis/v9"
@@ -26,8 +27,7 @@ func Load() Config {
 func handlerCheck(rdb *redis.Client) http.HandlerFunc {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
-		rdb.Incr(ctx, "visits")
-		visits, err := rdb.Get(ctx, "visits").Result()
+		visits, err := rdb.Incr(ctx, "visits").Result()
 		if errors.Is(err, redis.Nil) {
 			fmt.Println("Ключа нет в кэше")
 		} else if err != nil {
@@ -39,7 +39,7 @@ func handlerCheck(rdb *redis.Client) http.HandlerFunc {
 
 		rec := map[string]string{
 			"status": "OK",
-			"visits": visits,
+			"visits": strconv.Itoa(int(visits)),
 		}
 		json.NewEncoder(w).Encode(rec)
 	})
@@ -60,21 +60,17 @@ func main() {
 	redisAddr := cfg.RedisAddr
 
 	if redisAddr == "" {
-		redisAddr = "localhost"
+		redisAddr = "localhost:6379"
 	}
 
 	rdb := redis.NewClient(&redis.Options{
-		Addr:     redisAddr + ":6379",
+		Addr:     redisAddr,
 		Password: "",
 		DB:       0,
 	})
 	defer rdb.Close()
 
 	if err := rdb.Ping(ctx).Err(); err != nil {
-		panic(err)
-	}
-
-	if err := rdb.Set(ctx, "visits", 0, 0).Err(); err != nil {
 		panic(err)
 	}
 
@@ -90,7 +86,7 @@ func main() {
 		IdleTimeout:  60 * time.Second,
 	}
 
-	log.Println("Сервер запускается на http://localhost:8080/api/health ...")
+	log.Println("Сервер запускается на http://localhost:8080/api/ ...")
 
 	if err := httpSrv.ListenAndServe(); err != nil {
 		log.Fatalf("Error: start server failed: %v", err)
